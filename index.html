@@ -33,7 +33,8 @@ button{cursor:pointer}code{overflow-wrap:anywhere;user-select:all}
 <div><small id="state">Cargando…</small><h1 id="name"></h1><p id="who"></p><p class="mu" id="album"></p>
 <div id="bar" hidden><progress id="prog" max="1" value="0"></progress><div class="times"><small id="t0"></small><small id="t1"></small></div></div>
 <div id="current"></div><p><a id="link" target="_blank" rel="noopener" hidden>Abrir en Spotify</a></p></div></div>
-<h2>Mis playlists</h2><ul id="list"></ul>
+<h2>Mis playlists</h2><p class="mu" id="plmsg">Cargando…</p><ul id="list"></ul>
+<p><button id="retry">Recargar playlists</button></p>
 <button id="out">Cerrar sesión</button>
 </section>
 <p><small id="msg"></small></p>
@@ -58,7 +59,7 @@ async function api(path){
   if(Date.now()>+get("expires"))await token({grant_type:"refresh_token",refresh_token:get("refresh")});
   const r=await fetch("https://api.spotify.com/v1"+path,{headers:{Authorization:"Bearer "+get("access")}});
   if(r.status===204)return null;
-  if(!r.ok){if(r.status===401)set("expires",0);const e=new Error("Spotify respondió "+r.status);e.wait=+r.headers.get("Retry-After")||0;throw e}
+  if(!r.ok){if(r.status===401)set("expires",0);const e=new Error("Spotify respondió "+r.status);e.wait=+r.headers.get("Retry-After")||0;e.detail=await r.json().then(j=>j.error?.message,()=>"");throw e}
   return r.json();
 }
 function plNode(p){
@@ -97,13 +98,13 @@ async function poll(){
 }
 async function loadLists(){
   try{let all=[],off=0,page;do{page=await api("/me/playlists?limit=50&offset="+off);all.push(...page.items.filter(Boolean));off+=50}while(page.next);
-    lists=all;$("list").replaceChildren(...all.map(p=>{const li=document.createElement("li");li.append(plNode(p));return li}));render()}
-  catch(e){$("msg").textContent="No se pudieron cargar las playlists: "+e.message}
+    lists=all;$("plmsg").textContent=all.length?"":"Spotify devolvió 0 playlists.";$("list").replaceChildren(...all.map(p=>{const li=document.createElement("li");li.append(plNode(p));return li}));render()}
+  catch(e){$("plmsg").textContent="No se pudieron cargar las playlists: "+e.message+(e.detail?" ("+e.detail+")":"")}
 }
 function logout(){["access","refresh","expires"].forEach(k=>localStorage.removeItem(k));location.reload()}
 $("redir").textContent=REDIRECT;$("cid").value=get("cid")||"";
 $("form").onsubmit=e=>{e.preventDefault();set("cid",$("cid").value.trim());login()};
-$("out").onclick=logout;
+$("out").onclick=logout;$("retry").onclick=()=>{$("plmsg").textContent="Cargando…";loadLists()};
 (async()=>{
   const q=new URLSearchParams(location.search);
   if(q.has("code")||q.has("error")){history.replaceState(null,"",REDIRECT);
