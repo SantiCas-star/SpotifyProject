@@ -85,13 +85,19 @@ body{isolation:isolate}.side{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){.pattern{animation:none}}
 .photo-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;opacity:0;transition:opacity 1.5s;pointer-events:none}
 .photo-bg.on{opacity:1}
-.photo-bg div{position:absolute;inset:-40px;background-size:cover;background-position:center 25%;filter:blur(var(--blur,8px)) brightness(.42);animation:zoom 40s ease-in-out infinite alternate}
+.photo-bg div{position:absolute;inset:-40px;background-size:cover;background-position:center 25%;animation:zoom 40s ease-in-out infinite alternate}
 @keyframes zoom{to{transform:scale(1.08)}}
 :root:root.photo{--bg:#0c0c0e;--fg:#f6f5f7;--mu:#c9c6cf;--ac:hsl(var(--h) 85% 74%);color-scheme:dark}
 .photo .pattern{display:none}
 #credit{position:fixed;right:8px;bottom:4px;font-size:10px;color:var(--mu);text-decoration:none;max-width:60vw;text-align:right}
-#blur{position:fixed;left:8px;bottom:4px;font-size:11px;padding:2px 6px;border-radius:6px;background:var(--bg);color:var(--fg);border:1px solid var(--mu)}
 @media (prefers-reduced-motion:reduce){.photo-bg div{animation:none}}
+.photo-bg div{filter:blur(6px) brightness(.55)}
+/* Neblina con el color principal de la portada */
+.photo-bg::before,.photo-bg::after{content:"";position:absolute;inset:-15%;z-index:1;filter:blur(30px);transition:background 1s}
+.photo-bg::before{background:radial-gradient(ellipse at 18% 25%,hsl(var(--h) calc(var(--s)*1.8) 48%/.62),transparent 52%),radial-gradient(ellipse at 82% 72%,hsl(var(--h) calc(var(--s)*1.8) 40%/.65),transparent 55%);animation:fog 22s ease-in-out infinite alternate}
+.photo-bg::after{background:radial-gradient(ellipse at 70% 15%,hsl(var(--h) calc(var(--s)*1.6) 58%/.32),transparent 45%),radial-gradient(ellipse at 30% 88%,hsl(var(--h) calc(var(--s)*1.8) 32%/.55),transparent 55%),hsl(var(--h) calc(var(--s)*1.4) 18%/.28);animation:fog 31s ease-in-out infinite alternate-reverse}
+@keyframes fog{from{transform:translate(-4%,-2%) scale(1)}to{transform:translate(4%,3%) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.photo-bg::before,.photo-bg::after{animation:none}}
 </style></head><body><main>
 <section id="setup" hidden>
 <h1>Mi Sonido</h1>
@@ -99,7 +105,7 @@ body{isolation:isolate}.side{background:var(--bg)}
 <p><code id="redir"></code></p>
 <form id="form"><input id="cid" placeholder="Pega tu Client ID" required size="34"> <button>Conectar Spotify</button></form>
 </section>
-<a id="credit" target="_blank" rel="noopener"></a><select id="blur" aria-label="Desenfoque del fondo"><option value="0px">Sin desenfoque</option><option value="8px" selected>Desenfoque medio</option><option value="24px">Desenfoque fuerte</option></select>
+<a id="credit" target="_blank" rel="noopener"></a>
 <section id="app" hidden>
 <header id="top"><a id="avatar" href="https://open.spotify.com" target="_blank" rel="noopener" aria-label="Abrir en Spotify" title="Abrir en Spotify"><span id="me">♪</span></a><time id="clock"></time></header>
 <div class="stage"><div id="current"></div>
@@ -405,7 +411,5 @@ async function backdrop(){
 }
 const hash=s=>[...s].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7);
 setInterval(backdrop,700);
-$("blur").onchange=()=>{document.documentElement.style.setProperty("--blur",$("blur").value);try{localStorage.setItem("blur",$("blur").value)}catch{}};
-try{$("blur").value=localStorage.getItem("blur")||"8px"}catch{}
-$("blur").onchange();
+
 </script></body></html>
