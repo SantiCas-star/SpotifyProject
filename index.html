@@ -77,6 +77,21 @@ h1#name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;ove
 @media (max-width:899px){#top{margin-bottom:2px}}
 @media (max-width:760px){#current .banner>img{width:clamp(68px,11vh,88px);height:clamp(68px,11vh,88px)}}
 @media (min-width:761px) and (max-height:640px){h1#name{font-size:1.7rem}.now p{margin:2px 0}.controls{margin:4px 0 0}.controls svg{width:30px;height:30px}#current .banner>img{width:76px;height:76px}.banner a,.banner b{font-size:1.5rem}summary{padding:8px 0}main{padding-block:8px}.stage{gap:8px;margin-bottom:8px}}
+/* Patrón de fondo: toma el color de la portada */
+body{isolation:isolate}.side{background:var(--bg)}
+.pattern{position:fixed;inset:-420px 0 0 -420px;z-index:-1;pointer-events:none;background:var(--ac);opacity:0;transition:opacity 1.2s,background-color 1s;mask-repeat:repeat;-webkit-mask-repeat:repeat;animation:drift 90s linear infinite}
+.pattern.on{opacity:.06}
+@keyframes drift{to{transform:translate(var(--tile),var(--tile))}}
+@media (prefers-reduced-motion:reduce){.pattern{animation:none}}
+.photo-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;opacity:0;transition:opacity 1.5s;pointer-events:none}
+.photo-bg.on{opacity:1}
+.photo-bg div{position:absolute;inset:-40px;background-size:cover;background-position:center 25%;filter:blur(var(--blur,8px)) brightness(.42);animation:zoom 40s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.08)}}
+:root:root.photo{--bg:#0c0c0e;--fg:#f6f5f7;--mu:#c9c6cf;--ac:hsl(var(--h) 85% 74%);color-scheme:dark}
+.photo .pattern{display:none}
+#credit{position:fixed;right:8px;bottom:4px;font-size:10px;color:var(--mu);text-decoration:none;max-width:60vw;text-align:right}
+#blur{position:fixed;left:8px;bottom:4px;font-size:11px;padding:2px 6px;border-radius:6px;background:var(--bg);color:var(--fg);border:1px solid var(--mu)}
+@media (prefers-reduced-motion:reduce){.photo-bg div{animation:none}}
 </style></head><body><main>
 <section id="setup" hidden>
 <h1>Mi Sonido</h1>
@@ -84,6 +99,7 @@ h1#name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;ove
 <p><code id="redir"></code></p>
 <form id="form"><input id="cid" placeholder="Pega tu Client ID" required size="34"> <button>Conectar Spotify</button></form>
 </section>
+<a id="credit" target="_blank" rel="noopener"></a><select id="blur" aria-label="Desenfoque del fondo"><option value="0px">Sin desenfoque</option><option value="8px" selected>Desenfoque medio</option><option value="24px">Desenfoque fuerte</option></select>
 <section id="app" hidden>
 <header id="top"><a id="avatar" href="https://open.spotify.com" target="_blank" rel="noopener" aria-label="Abrir en Spotify" title="Abrir en Spotify"><span id="me">♪</span></a><time id="clock"></time></header>
 <div class="stage"><div id="current"></div>
@@ -280,4 +296,116 @@ $("retry").onclick=()=>{$("plmsg").textContent="Cargando…";loadLists()};
   if(!get("refresh")){$("setup").hidden=false;return}
   $("app").hidden=false;loadMe();loadLists();poll();document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 })();
+// Dibujos propios en una caja de 64x64
+const ICON={
+ phones:'<path d="M12 40V32a20 20 0 0 1 40 0v8"/><rect x="8" y="37" width="11" height="17" rx="5"/><rect x="45" y="37" width="11" height="17" rx="5"/>',
+ star:'<path d="M32 10l6 15 16 1-12 11 4 16-14-9-14 9 4-16-12-11 16-1z"/>',
+ spiral:'<path d="M32 32c0-4 6-4 6 1s-5 9-11 6-7-12 0-17 19-3 20 8-9 21-22 19S8 33 15 21"/>',
+ tape:'<rect x="7" y="16" width="50" height="32" rx="4"/><circle cx="22" cy="30" r="5"/><circle cx="42" cy="30" r="5"/><path d="M18 48l4-8h20l4 8"/>',
+ waves:'<circle cx="32" cy="32" r="5"/><circle cx="32" cy="32" r="14"/><circle cx="32" cy="32" r="24" stroke-dasharray="30 8"/>',
+ house:'<path d="M9 31L32 11l23 20M15 27v27h34V27M27 54V39h10v15"/>',
+ speaker:'<rect x="15" y="7" width="34" height="50" rx="4"/><circle cx="32" cy="20" r="5"/><circle cx="32" cy="41" r="11"/><circle cx="32" cy="41" r="3"/>',
+ loud:'<path d="M8 25h10l15-13v40L18 39H8zM40 23q8 9 0 18M47 16q15 16 0 32"/>',
+ note:'<path d="M24 47V15l26-6v32"/><ellipse cx="17" cy="48" rx="8" ry="6"/><ellipse cx="43" cy="42" rx="8" ry="6"/>',
+ note1:'<path d="M35 47V10q3 9 14 14-1 6-3 8"/><ellipse cx="27" cy="48" rx="9" ry="7"/>',
+ palm:'<path d="M12 56Q24 34 52 10M52 10Q30 10 18 28M52 10Q55 33 36 48M43 17l-17 2M36 24l-17 7M28 33L16 44M45 17l2 17M38 25l2 16M30 35l-1 12"/>',
+ guitar:'<path d="M35 24c-6-3-12 0-11 7-8-1-15 5-13 13s11 14 19 10 8-9 7-14c7 1 12-5 8-11zM33 33l20-22M49 7l9 9"/><circle cx="26" cy="42" r="4"/>',
+ classic:'<path d="M32 27c-8 0-11 7-8 12-8 4-7 19 8 19s16-15 8-19c3-5 0-12-8-12zM29 27V9h6v18M27 4h10v6H27zM26 50h12"/><circle cx="32" cy="40" r="4"/>',
+ chair:'<path d="M18 8q14-4 28 0l-2 26H20zM26 12v19M32 11v20M38 12v19M13 29h8M43 29h8M14 29l2 8h32l2-8M17 37l-4 21M47 37l4 21M25 37l-1 16M39 37l1 16"/>',
+ bell:'<path d="M20 32h24M12 20h8v24h-8zM44 20h8v24h-8zM6 25h6v14H6zM52 25h6v14h-6z"/>',
+ fire:'<path d="M33 6c2 12 17 18 17 34a18 18 0 0 1-36 0c0-9 5-14 9-18 0 6 3 9 6 9 6-7 5-16 4-25zM32 56c-12-3-7-15 1-21 1 8 14 14-1 21z"/>',
+ arm:'<path d="M9 50c8 8 32 10 43-2 7-9 3-21-9-20-5 0-8 2-11 5l-4-14 5-4-3-8-11 2-5 12c-3 10-5 19-5 29zM21 36q8-6 14 2"/>',
+ kettle:'<path d="M22 26c-5-23 25-23 20 0M22 26c-16 9-12 28-4 30h28c8-2 12-21-4-30z"/>',
+ ball:'<circle cx="32" cy="36" r="22"/><path d="M32 2v12M10 36h44M14 24h36M14 48h36M32 14c-16 12-16 32 0 44M32 14c16 12 16 32 0 44M32 14v44"/>',
+ spark:'<path d="M32 8q3 21 24 24-21 3-24 24-3-21-24-24 21-3 24-24z"/>',
+ disc:'<circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="2"/><path d="M32 13a19 19 0 0 0-19 19M32 51a19 19 0 0 0 19-19"/>',
+ peaks:'<path d="M4 52L23 20l10 17 8-11 19 26zM17 30l6 5 5-6"/><circle cx="48" cy="13" r="6"/>',
+ road:'<path d="M25 6L8 58M39 6l17 52M32 9v7M32 25v10M32 45v13"/>',
+ horse:'<path fill="#000" stroke="none" d="M8 24l8-11 3-9 5 7c7 1 11 5 14 12h15c6 1 9 7 10 17l-6-9 1 14-4 15h-4l1-15-5-5-14 1-3 8 3 11h-5l-5-12 2-10-6-11-7 4z"/>',
+ bars:'<path d="M8 27v10M16 18v28M24 24v16M32 7v50M40 20v24M48 13v38M56 28v8"/>',
+ mic:'<rect x="23" y="6" width="18" height="30" rx="9"/><path d="M15 27a17 17 0 0 0 34 0M32 44v13M22 58h20"/>',
+ cap:'<path d="M12 40c0-30 38-30 40-2zM12 40q22-8 40-2l9 8q-22-6-49-6zM32 18v-4"/>',
+ bolt:'<path d="M37 4L13 36h16l-5 24 27-35H34z"/>',
+ tri:'<path d="M32 9l25 45H7zM32 25l12 21H20z"/>',
+ zig:'<path d="M5 40l11-18 11 18 11-18 11 18 11-18M5 52l11-18 11 18 11-18 11 18 11-18"/>',
+ eguitar:'<path d="M28 31l-9-5 3 11-13 8 12 12 10-12 12 4-6-12 20-24M50 8l9 9-8 1-2 7M24 44l5 5"/>',
+ bubbles:'<circle cx="24" cy="38" r="17"/><circle cx="47" cy="19" r="10"/><circle cx="51" cy="47" r="5"/><path d="M14 35q2-8 9-10"/>',
+ dots:'<g fill="#000" stroke="none"><circle cx="16" cy="18" r="6"/><circle cx="44" cy="28" r="3"/><circle cx="25" cy="46" r="3"/><circle cx="50" cy="52" r="5"/></g>',
+ chain:'<g transform="rotate(-40 32 32)"><rect x="1" y="24" width="26" height="16" rx="8"/><rect x="19" y="24" width="26" height="16" rx="8"/><rect x="37" y="24" width="26" height="16" rx="8"/></g>',
+ cup:'<path d="M15 14h34l-6 44H21zM17 26h30M19 40h26M13 9h38v5H13z"/>',
+ boombox:'<rect x="5" y="22" width="54" height="32" rx="4"/><circle cx="18" cy="39" r="8"/><circle cx="46" cy="39" r="8"/><path d="M15 22v-9h34v9M28 30h8"/>',
+ dot:'<circle cx="32" cy="32" r="3" fill="#000" stroke="none"/>'
+};
+const THEMES={indie:["phones","star","spiral","tape"],house:["waves","house","speaker"],mix:["note","phones","note1","disc"],latina:["palm","guitar","chair"],gym:["bell","fire","arm","kettle"],retro:["ball","spark","disc"],road:["peaks","road","horse","classic"],regg:["bars","speaker","loud","cap","mic"],rock:["tri","bolt","eguitar","zig"],pop:["bubbles","note","mic","dots","note1","phones"],rap:["chain","cup","boombox","mic","cap"],base:["dot"]};
+function themeFor(n){n=n.toLowerCase();const m=[["reggaeton","regg"],["indie","indie"],["house","house"],["temitas","mix"],["latina","latina"],["gym","gym"],["retro","retro"],["backroad","road"],["rock","rock"],["pop","pop"],["rap","rap"]].find(x=>n.includes(x[0]));return m?m[1]:"base"}
+function tile(key){
+  const set=THEMES[key],base=key==="base",N=base?8:6,step=base?45:66,size=N*step;let g="";
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(x+y*(set.length>N?N:N+1))%set.length,rot=base?0:((x*37+y*53)%41)-20,px=x*step+(y%2?step*.5:0)+10,py=y*step+10;
+    for(const dx of [0,-size])g+=`<g transform="translate(${px+dx} ${py}) rotate(${rot} 23.7 23.7) scale(.74)">${ICON[set[i]]}</g>`}
+  return {size,url:`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${g}</svg>`)}")`};
+}
+let theme="";
+function setPattern(key){
+  if(key===theme)return;theme=key;
+  const t=tile(key),el=document.createElement("div"),old=[...document.querySelectorAll(".pattern")];
+  el.className="pattern";el.setAttribute("aria-hidden","true");
+  el.style.setProperty("--tile",t.size+"px");el.style.maskImage=el.style.webkitMaskImage=t.url;
+  document.body.append(el);el.getBoundingClientRect();el.classList.add("on");
+  old.forEach(o=>{o.classList.remove("on");setTimeout(()=>o.remove(),1300)});
+}
+function patternFromBanner(){
+  const b=document.querySelector("#current .banner"),isList=b&&b.querySelector("small").textContent.includes("playlist");
+  setPattern(isList?themeFor(b.querySelector("a,b")?.textContent||""):"base");
+}
+setPattern("base");
+new MutationObserver(patternFromBanner).observe(document.getElementById("current"),{childList:true,subtree:true});
+// Fondo con fotos: artista (TheAudioDB) -> foto de Spotify -> ambiente de la playlist (Wikimedia Commons). Nunca la portada.
+const AMBIENT={indie:"vinyl record store",house:"nightclub lights",mix:"concert crowd",latina:"palm trees beach sunset",gym:"gym weights",retro:"disco ball",road:"mountain road landscape",regg:"city night neon",rock:"rock concert stage",pop:"concert lights",rap:"graffiti wall",base:"concert stage lights"};
+const found={};
+let bgSong="",bgUrl="";
+const getJSON=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch{return null}};
+const loads=url=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(true);i.onerror=()=>ok(false);i.src=url});
+async function fromAudioDB(a,n){
+  const j=await getJSON("https://www.theaudiodb.com/api/v1/json/123/search.php?s="+encodeURIComponent(a.name));
+  const x=j?.artists?.find(x=>x.strArtist?.toLowerCase()===a.name.toLowerCase());
+  const l=x?[x.strArtistFanart,x.strArtistFanart2,x.strArtistFanart3,x.strArtistFanart4,x.strArtistWideThumb].filter(Boolean):[];
+  return l.length?{url:l[n%l.length],credit:"Foto del artista: TheAudioDB"}:null;
+}
+async function fromSpotify(a){
+  if(!a.id)return null;
+  try{const j=await api("/artists/"+a.id),url=j?.images?.[0]?.url;return url?{url,credit:"Foto del artista: Spotify"}:null}catch{return null}
+}
+async function fromAmbient(key,n){
+  const q=new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrnamespace:"6",gsrlimit:"20",gsrsearch:"filetype:bitmap filew:>1600 "+AMBIENT[key],prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"1920"});
+  const j=await getJSON("https://commons.wikimedia.org/w/api.php?"+q);
+  const l=Object.values(j?.query?.pages||{}).map(p=>p.imageinfo?.[0]).filter(i=>i?.thumburl);
+  if(!l.length)return null;
+  const i=l[n%l.length],m=i.extmetadata||{},who=new DOMParser().parseFromString(m.Artist?.value||"","text/html").body.textContent.trim().slice(0,40);
+  return {url:i.thumburl,credit:["Ambiente: "+(who||"autor en el enlace"),m.LicenseShortName?.value,"Wikimedia Commons"].filter(Boolean).join(" · "),link:i.descriptionurl};
+}
+function paintBackdrop(b){
+  const root=document.documentElement,old=[...document.querySelectorAll(".photo-bg")],c=$("credit");
+  if(b?.url===bgUrl)return;bgUrl=b?.url;
+  root.classList.toggle("photo",!!b);c.textContent=b?.credit||"";if(b?.link)c.href=b.link;else c.removeAttribute("href");
+  if(b){const d=document.createElement("div");d.className="photo-bg";d.setAttribute("aria-hidden","true");const i=document.createElement("div");i.style.backgroundImage=`url("${b.url.replace(/"/g,"%22")}")`;d.append(i);document.body.append(d);d.getBoundingClientRect();d.classList.add("on")}
+  old.forEach(o=>{o.classList.remove("on");setTimeout(()=>o.remove(),1600)});
+}
+async function backdrop(){
+  const t=now?.item,a=t?.artists?.[0],key=t?t.uri+"|"+theme:"";
+  if(key===bgSong)return;bgSong=key;
+  if(!a)return paintBackdrop(null);
+  const n=hash(t.uri),k=key;
+  const sources=[["db"+a.name+n%5,()=>fromAudioDB(a,n)],["sp"+a.name,()=>fromSpotify(a)],["am"+theme+n%20,()=>fromAmbient(theme||"base",n)]];
+  for(const [id,get] of sources){
+    const b=id in found?found[id]:await get();
+    if(b&&await loads(b.url)){found[id]=b;if(bgSong===k)paintBackdrop(b);return}
+    if(bgSong!==k)return;
+  }
+  paintBackdrop(null); // sin fotos: queda el patrón
+}
+const hash=s=>[...s].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7);
+setInterval(backdrop,700);
+$("blur").onchange=()=>{document.documentElement.style.setProperty("--blur",$("blur").value);try{localStorage.setItem("blur",$("blur").value)}catch{}};
+try{$("blur").value=localStorage.getItem("blur")||"8px"}catch{}
+$("blur").onchange();
 </script></body></html>
