@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Sonido</title>
+<style>
+:root{--h:220;--s:30%;--bg:hsl(var(--h) var(--s) 95%);--fg:hsl(var(--h) 30% 12%);--mu:hsl(var(--h) 14% 38%);--ac:hsl(var(--h) 65% 40%)}
+@media (prefers-color-scheme:dark){:root{--bg:hsl(var(--h) var(--s) 8%);--fg:hsl(var(--h) 25% 94%);--mu:hsl(var(--h) 14% 66%);--ac:hsl(var(--h) 80% 70%);color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;transition:background 1s}
+main{max-width:760px;margin:auto;padding:40px 20px}
+.now{display:grid;grid-template-columns:280px minmax(0,1fr);gap:32px;align-items:center}
+#cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+h1{font-size:clamp(1.8rem,6vw,3rem);line-height:1.05;letter-spacing:-.03em;margin:8px 0;overflow-wrap:anywhere}
+p{margin:6px 0}.mu,small{color:var(--mu)}a{color:var(--ac)}
+progress{width:100%;height:4px;appearance:none;border:0;background:color-mix(in srgb,var(--mu) 30%,transparent)}
+progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:var(--ac)}progress::-moz-progress-bar{background:var(--ac)}
+.times{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.pl{display:flex;gap:10px;align-items:center;color:var(--fg);text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.pl img{width:40px;height:40px;border-radius:4px;object-fit:cover;flex:none}
+#current{margin-top:16px}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+input,button{font:inherit;padding:10px 16px;border-radius:99px;border:1px solid var(--mu);background:transparent;color:var(--fg);max-width:100%}
+button{cursor:pointer}code{overflow-wrap:anywhere;user-select:all}
+@media (max-width:600px){.now{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<section id="setup" hidden>
+<h1>Mi Sonido</h1>
+<p>Registra esta dirección como <b>Redirect URI</b> en tu app de Spotify:</p>
+<p><code id="redir"></code></p>
+<form id="form"><input id="cid" placeholder="Pega tu Client ID" required size="34"> <button>Conectar Spotify</button></form>
+</section>
+<section id="app" hidden>
+<div class="now"><img id="cover" alt="Portada" hidden>
+<div><small id="state">Cargando…</small><h1 id="name"></h1><p id="who"></p><p class="mu" id="album"></p>
+<div id="bar" hidden><progress id="prog" max="1" value="0"></progress><div class="times"><small id="t0"></small><small id="t1"></small></div></div>
+<div id="current"></div><p><a id="link" target="_blank" rel="noopener" hidden>Abrir en Spotify</a></p></div></div>
+<h2>Mis playlists</h2><ul id="list"></ul>
+<button id="out">Cerrar sesión</button>
+</section>
+<p><small id="msg"></small></p>
+</main>
+<script>
+const $=i=>document.getElementById(i),REDIRECT=location.origin+location.pathname;
+const get=k=>localStorage.getItem(k),set=(k,v)=>localStorage.setItem(k,v);
+let lists=[],now=null,at=0,lastImg="",timer;
+const rnd=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(48)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"");
+async function login(){
+  const v=rnd(),st=rnd();set("verifier",v);set("state",st);
+  const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
+  const ch=btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"");
+  location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:get("cid"),response_type:"code",redirect_uri:REDIRECT,state:st,code_challenge_method:"S256",code_challenge:ch,scope:"user-read-currently-playing user-read-playback-state playlist-read-private playlist-read-collaborative"});
+}
+async function token(body){
+  const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",body:new URLSearchParams({client_id:get("cid"),...body})});
+  const j=await r.json();if(!r.ok){const e=new Error(j.error_description||j.error);e.auth=r.status===400;throw e}
+  set("access",j.access_token);set("expires",Date.now()+(j.expires_in-60)*1000);if(j.refresh_token)set("refresh",j.refresh_token);
+}
+async function api(path){
+  if(Date.now()>+get("expires"))await token({grant_type:"refresh_token",refresh_token:get("refresh")});
+  const r=await fetch("https://api.spotify.com/v1"+path,{headers:{Authorization:"Bearer "+get("access")}});
+  if(r.status===204)return null;
+  if(!r.ok){if(r.status===401)set("expires",0);const e=new Error("Spotify respondió "+r.status);e.wait=+r.headers.get("Retry-After")||0;throw e}
+  return r.json();
+}
+function plNode(p){
+  const a=document.createElement("a");a.className="pl";a.href=p.external_urls.spotify;a.target="_blank";a.rel="noopener";
+  const u=p.images?.at(-1)?.url;if(u){const i=new Image();i.src=u;i.alt="";a.append(i)}
+  a.append(p.name);return a;
+}
+function tint(url){
+  const i=new Image();i.crossOrigin="anonymous";i.onload=()=>{if(url!==lastImg)return;
+    const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(i,0,0,24,24);
+    const d=x.getImageData(0,0,24,24).data,b=Array(12).fill(0);
+    for(let n=0;n<d.length;n+=4){const r=d[n]/255,g=d[n+1]/255,l=d[n+2]/255,M=Math.max(r,g,l),k=M-Math.min(r,g,l);if(k<.12)continue;
+      const h=M===r?((g-l)/k+6)%6:M===g?(l-r)/k+2:(r-g)/k+4;b[Math.floor(h*2)%12]+=k}
+    const top=Math.max(...b),s=document.documentElement.style;s.setProperty("--h",top?b.indexOf(top)*30+15:220);s.setProperty("--s",top?"40%":"6%")};
+  i.src=url;
+}
+function render(){
+  const t=now?.item;
+  $("state").textContent=!t?"No hay nada sonando":now.is_playing?"Sonando en Spotify":"En pausa en Spotify";
+  $("name").textContent=t?.name||"Silencio";
+  $("who").textContent=t?(t.artists?.map(a=>a.name).join(", ")||t.show?.name||""):"";
+  $("album").textContent=t?.album?.name||"";
+  const img=(t?.album?.images||t?.images)?.[0]?.url||"";
+  $("cover").hidden=!img;if(img!==lastImg){lastImg=img;if(img){$("cover").src=img;tint(img)}}
+  $("bar").hidden=!t;$("link").hidden=!t?.external_urls;if(t?.external_urls)$("link").href=t.external_urls.spotify;
+  const p=lists.find(p=>p.uri===now?.context?.uri);
+  $("current").replaceChildren(...(p?[plNode(p)]:[]));
+}
+const fmt=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0");
+setInterval(()=>{const t=now?.item;if(!t)return;const ms=Math.min(now.progress_ms+(now.is_playing?Date.now()-at:0),t.duration_ms);$("prog").value=ms/t.duration_ms;$("t0").textContent=fmt(ms);$("t1").textContent=fmt(t.duration_ms)},500);
+async function poll(){
+  clearTimeout(timer);let wait=5;
+  try{if(!document.hidden){now=await api("/me/player/currently-playing?additional_types=track,episode");at=Date.now();render();$("msg").textContent=""}}
+  catch(e){if(e.auth)return logout();$("msg").textContent=e.message+". Reintentando…";wait=Math.max(e.wait,10)}
+  timer=setTimeout(poll,wait*1000);
+}
+async function loadLists(){
+  try{let all=[],off=0,page;do{page=await api("/me/playlists?limit=50&offset="+off);all.push(...page.items.filter(Boolean));off+=50}while(page.next);
+    lists=all;$("list").replaceChildren(...all.map(p=>{const li=document.createElement("li");li.append(plNode(p));return li}));render()}
+  catch(e){$("msg").textContent="No se pudieron cargar las playlists: "+e.message}
+}
+function logout(){["access","refresh","expires"].forEach(k=>localStorage.removeItem(k));location.reload()}
+$("redir").textContent=REDIRECT;$("cid").value=get("cid")||"";
+$("form").onsubmit=e=>{e.preventDefault();set("cid",$("cid").value.trim());login()};
+$("out").onclick=logout;
+(async()=>{
+  const q=new URLSearchParams(location.search);
+  if(q.has("code")||q.has("error")){history.replaceState(null,"",REDIRECT);
+    try{if(q.get("state")!==get("state")||!q.get("code"))throw new Error(q.get("error")||"respuesta no válida");
+      await token({grant_type:"authorization_code",code:q.get("code"),redirect_uri:REDIRECT,code_verifier:get("verifier")})}
+    catch(e){$("msg").textContent="No se pudo conectar: "+e.message}}
+  if(!get("refresh")){$("setup").hidden=false;return}
+  $("app").hidden=false;loadLists();poll();document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+})();
+</script></body></html>
