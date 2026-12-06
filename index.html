@@ -537,7 +537,7 @@ async function backdrop(){
 }
 setInterval(backdrop,800);
 // Modo calma: tras unos segundos sin tocar nada, la vista crece y las portadas laterales se esconden.
-// Reaparecen al acercar el ratón a la izquierda o a la derecha.
+// Al mover el ratón, tocar o cambiar de canción, todo vuelve y el tiempo se reinicia.
 const CALM_MS=8000;let calmTimer=0;const RT=document.documentElement;
 const isCalm=()=>RT.classList.contains("calm");
 function leaveCalm(snap){
@@ -552,7 +552,7 @@ function armCalm(){
 }
 function enterCalm(){
   if(isCalm())return;
-  if($("app").hidden||$("card").open||document.hidden||!now?.is_playing||moves||skipping)return armCalm();
+  if($("app").hidden||$("card").open||document.hidden||!now?.is_playing||skipping)return armCalm();
   const st=document.querySelector(".stage").getBoundingClientRect(),nw=document.querySelector(".now").getBoundingClientRect().width;
   const k=Math.max(1,Math.min(1.22,(innerHeight-st.top-14)/st.height,innerWidth*.92/Math.max(nw,1)));
   RT.style.setProperty("--k",k.toFixed(3));RT.classList.add("calm");
@@ -562,12 +562,12 @@ function enterCalm(){
   if(isCalm())leaveCalm(false);else armCalm();
 },{passive:true,capture:true}));
 addEventListener("click",ev=>{if(isCalm()&&ev.target.closest?.(".side"))leaveCalm(true)},true);
+let mx=-1,my=-1;
 addEventListener("mousemove",ev=>{
-  if(!isCalm())return;
-  const edge=ev.clientX<innerWidth*.16||ev.clientX>innerWidth*.84;
-  RT.classList.toggle("peek",edge||!!ev.target.closest?.(".side"));
+  const moved=mx<0||Math.hypot(ev.clientX-mx,ev.clientY-my)>6;
+  if(!moved)return;mx=ev.clientX;my=ev.clientY;
+  if(isCalm())leaveCalm(false);else armCalm();
 },{passive:true});
-document.addEventListener("mouseleave",()=>RT.classList.remove("peek"));
 let lastName=$("name").textContent;new MutationObserver(()=>{const t=$("name").textContent;if(t===lastName)return;lastName=t;if(isCalm())leaveCalm(true);else armCalm()}).observe($("name"),{childList:true,characterData:true,subtree:true});
 $("card").addEventListener("toggle",()=>{if($("card").open&&isCalm())leaveCalm(true)});
 armCalm();
