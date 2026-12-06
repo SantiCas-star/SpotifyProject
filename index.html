@@ -119,6 +119,14 @@ main{text-shadow:0 1px 8px rgb(0 0 0/.55)}
 .photo-bg div{position:absolute;inset:-20px;background-size:cover;background-position:center 30%;filter:blur(5px) brightness(.58);animation:zoom 40s ease-in-out infinite alternate}
 @keyframes zoom{to{transform:scale(1.07)}}
 #credit{position:fixed;right:8px;bottom:4px;font-size:10px;color:var(--mu);text-decoration:none;max-width:60vw;text-align:right;text-shadow:0 1px 4px #000}
+.stage{transform-origin:50% 0;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.calm .stage{transform:scale(var(--k,1.15))}
+.snap .stage,.snap .side,.snap #below{transition:none!important}
+.side{transition:opacity .6s,transform .9s cubic-bezier(.4,0,.2,1)}
+.calm:not(.peek) #prev{transform:translateX(-45vw);opacity:0;pointer-events:none}
+.calm:not(.peek) #nxt{transform:translateX(45vw);opacity:0;pointer-events:none}
+#below{transition:opacity .8s}.calm #below{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.stage,.side{transition:none}}
 </style></head><body><main>
 <section id="setup" hidden>
 <h1>Mi Sonido</h1>
@@ -273,6 +281,7 @@ function raise(p,from){
 }
 // Ajusta el tamaño de la portada hasta que todo quepa sin desplazarse
 function fit(){
+  if(document.documentElement.classList.contains("calm"))return;
   const root=document.documentElement,card=$("card");
   if($("app").hidden||card.open){root.classList.remove("fixed");return}
   const small=innerWidth<=760,max=Math.floor(small?Math.min(innerWidth*.66,430):Math.min(innerWidth*.34,600));
@@ -527,4 +536,39 @@ async function backdrop(){
   paintPhoto(null);
 }
 setInterval(backdrop,800);
+// Modo calma: tras unos segundos sin tocar nada, la vista crece y las portadas laterales se esconden.
+// Reaparecen al acercar el ratón a la izquierda o a la derecha.
+const CALM_MS=8000;let calmTimer=0;const RT=document.documentElement;
+const isCalm=()=>RT.classList.contains("calm");
+function leaveCalm(snap){
+  if(snap){RT.classList.add("snap")}
+  RT.classList.remove("calm","peek");RT.style.removeProperty("--k");
+  if(snap){void document.body.offsetHeight;setTimeout(()=>RT.classList.remove("snap"),80)}
+  armCalm();
+}
+function armCalm(){
+  clearTimeout(calmTimer);
+  calmTimer=setTimeout(enterCalm,CALM_MS);
+}
+function enterCalm(){
+  if(isCalm())return;
+  if($("app").hidden||$("card").open||document.hidden||!now?.is_playing||moves||skipping)return armCalm();
+  const st=document.querySelector(".stage").getBoundingClientRect(),nw=document.querySelector(".now").getBoundingClientRect().width;
+  const k=Math.max(1,Math.min(1.22,(innerHeight-st.top-14)/st.height,innerWidth*.92/Math.max(nw,1)));
+  RT.style.setProperty("--k",k.toFixed(3));RT.classList.add("calm");
+}
+["pointerdown","keydown","touchstart","wheel"].forEach(e=>addEventListener(e,ev=>{
+  if(ev.target.closest?.(".side")&&isCalm())return;
+  if(isCalm())leaveCalm(false);else armCalm();
+},{passive:true,capture:true}));
+addEventListener("click",ev=>{if(isCalm()&&ev.target.closest?.(".side"))leaveCalm(true)},true);
+addEventListener("mousemove",ev=>{
+  if(!isCalm())return;
+  const edge=ev.clientX<innerWidth*.16||ev.clientX>innerWidth*.84;
+  RT.classList.toggle("peek",edge||!!ev.target.closest?.(".side"));
+},{passive:true});
+document.addEventListener("mouseleave",()=>RT.classList.remove("peek"));
+let lastName=$("name").textContent;new MutationObserver(()=>{const t=$("name").textContent;if(t===lastName)return;lastName=t;if(isCalm())leaveCalm(true);else armCalm()}).observe($("name"),{childList:true,characterData:true,subtree:true});
+$("card").addEventListener("toggle",()=>{if($("card").open&&isCalm())leaveCalm(true)});
+armCalm();
 </script></body></html>
