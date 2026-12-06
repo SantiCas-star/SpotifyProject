@@ -18,7 +18,7 @@ details{border:1px solid color-mix(in srgb,var(--mu) 35%,transparent);border-rad
 summary{cursor:pointer;padding:16px 0;font-size:1.1rem;font-weight:700}
 #list .pl{width:100%;border:0;border-radius:6px;padding:4px;text-align:left;cursor:pointer}
 .side{position:absolute;top:50%;translate:0 -50%;width:min(15vw,220px);aspect-ratio:1;padding:0;border:0;border-radius:8px;overflow:hidden}
-.side img{width:100%;height:100%;object-fit:cover;filter:blur(7px);opacity:.45;transition:.3s}
+.side img{width:100%;height:100%;object-fit:cover;filter:blur(7px);opacity:.45;transform:scale(1.18);transition:.3s}
 .side:hover img,.side:focus-visible img{filter:blur(3px);opacity:.75}
 #prev{left:-3vw}#nxt{right:-3vw}
 .controls{display:flex;gap:12px;margin:18px 0 8px}.controls button{border:0;border-radius:4px;padding:4px;line-height:0}
@@ -83,21 +83,42 @@ body{isolation:isolate}.side{background:var(--bg)}
 .pattern.on{opacity:.06}
 @keyframes drift{to{transform:translate(var(--tile),var(--tile))}}
 @media (prefers-reduced-motion:reduce){.pattern{animation:none}}
-.photo-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;opacity:0;transition:opacity 1.5s;pointer-events:none}
-.photo-bg.on{opacity:1}
-.photo-bg div{position:absolute;inset:-40px;background-size:cover;background-position:center 25%;animation:zoom 40s ease-in-out infinite alternate}
-@keyframes zoom{to{transform:scale(1.08)}}
-:root:root.photo{--bg:#0c0c0e;--fg:#f6f5f7;--mu:#c9c6cf;--ac:hsl(var(--h) 85% 74%);color-scheme:dark}
-.photo .pattern{display:none}
-#credit{position:fixed;right:8px;bottom:4px;font-size:10px;color:var(--mu);text-decoration:none;max-width:60vw;text-align:right}
-@media (prefers-reduced-motion:reduce){.photo-bg div{animation:none}}
-.photo-bg div{filter:blur(6px) brightness(.55)}
-/* Neblina con el color principal de la portada */
-.photo-bg::before,.photo-bg::after{content:"";position:absolute;inset:-15%;z-index:1;filter:blur(30px);transition:background 1s}
-.photo-bg::before{background:radial-gradient(ellipse at 18% 25%,hsl(var(--h) calc(var(--s)*1.8) 48%/.62),transparent 52%),radial-gradient(ellipse at 82% 72%,hsl(var(--h) calc(var(--s)*1.8) 40%/.65),transparent 55%);animation:fog 22s ease-in-out infinite alternate}
-.photo-bg::after{background:radial-gradient(ellipse at 70% 15%,hsl(var(--h) calc(var(--s)*1.6) 58%/.32),transparent 45%),radial-gradient(ellipse at 30% 88%,hsl(var(--h) calc(var(--s)*1.8) 32%/.55),transparent 55%),hsl(var(--h) calc(var(--s)*1.4) 18%/.28);animation:fog 31s ease-in-out infinite alternate-reverse}
+/* Escenas animadas con neblina del color de la portada */
+:root:root.photo{--bg:#0c0c0e;--fg:#f8f7fa;--mu:#dedbe4;--ac:hsl(var(--h) 85% 76%);color-scheme:dark}
+.pattern{display:none}
+.scene{position:fixed;inset:0;z-index:-3;overflow:hidden;opacity:0;transition:opacity 1.5s;pointer-events:none}
+.scene.on{opacity:1}
+.scene svg{width:100%;height:100%;display:block;filter:blur(1.5px) brightness(.72)}
+#fog{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#fog::before,#fog::after{content:"";position:absolute;inset:-15%;filter:blur(35px);transition:background 1s}
+#fog::before{background:radial-gradient(ellipse at 18% 30%,hsl(var(--h) calc(var(--s)*1.8) 48%/.45),transparent 50%),radial-gradient(ellipse at 82% 70%,hsl(var(--h) calc(var(--s)*1.8) 40%/.45),transparent 52%);animation:fog 22s ease-in-out infinite alternate}
+#fog::after{background:radial-gradient(ellipse at 55% 45%,hsl(var(--h) calc(var(--s)*1.4) 12%/.55),transparent 58%),hsl(var(--h) calc(var(--s)*1.6) 30%/.2);animation:fog 31s ease-in-out infinite alternate-reverse}
+main{text-shadow:0 1px 8px rgb(0 0 0/.55)}
 @keyframes fog{from{transform:translate(-4%,-2%) scale(1)}to{transform:translate(4%,3%) scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.photo-bg::before,.photo-bg::after{animation:none}}
+.scene .tw{animation:tw 3.5s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
+.scene .pulse{animation:pu 5s ease-in-out infinite}@keyframes pu{50%{opacity:.07}}
+.scene .drift{animation:dr 28s ease-in-out infinite alternate}@keyframes dr{to{transform:translateX(150px)}}
+.scene .lane{stroke-dasharray:40 45;animation:ln 1.2s linear infinite}@keyframes ln{to{stroke-dashoffset:-85}}
+.scene .roll{animation:rl 17s linear infinite}@keyframes rl{from{transform:translateX(-80px)}to{transform:translateX(1700px)}}
+.scene .spin{animation:sp 5s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.scene .sway{animation:sw 7s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+.scene .swing{animation:sg 3.5s ease-in-out infinite alternate}@keyframes sg{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.scene .pass{animation-name:ps;animation-timing-function:cubic-bezier(.55,.05,.95,.55);animation-iteration-count:infinite}
+@keyframes ps{from{transform:translate(800px,576px) scale(.04);opacity:0}6%{opacity:1}to{transform:translate(calc(800px + var(--dx)),950px) scale(2.2)}}
+.scene .dash{animation:ln 2.5s linear infinite}
+.scene .eq{transform-box:fill-box;transform-origin:bottom;animation:eq .75s ease-in-out infinite alternate}@keyframes eq{from{transform:scaleY(.2)}}
+.scene .thump{animation:th .65s ease-in-out infinite alternate}@keyframes th{to{transform:scale(1.1)}}
+.scene .bob{animation:bb .9s ease-in-out infinite alternate}@keyframes bb{to{transform:translateY(11px)}}
+.scene .leaf{animation:sg 4s ease-in-out infinite alternate}
+.scene .rise{animation:rs 18s linear infinite}@keyframes rs{to{transform:translateY(-1050px)}}
+.scene .float{animation:fl 4s ease-in-out infinite alternate}@keyframes fl{to{transform:translateY(-38px)}}
+.scene .flash{animation:fs 6s steps(1) infinite;opacity:0}@keyframes fs{0%,8%{opacity:.9}4%,12%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.scene *,#fog::before,#fog::after,.photo-bg div{animation:none!important}}
+.photo-bg{position:fixed;inset:0;z-index:-2;overflow:hidden;opacity:0;transition:opacity 1.5s;pointer-events:none}
+.photo-bg.on{opacity:1}
+.photo-bg div{position:absolute;inset:-20px;background-size:cover;background-position:center 30%;filter:blur(5px) brightness(.58);animation:zoom 40s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.07)}}
+#credit{position:fixed;right:8px;bottom:4px;font-size:10px;color:var(--mu);text-decoration:none;max-width:60vw;text-align:right;text-shadow:0 1px 4px #000}
 </style></head><body><main>
 <section id="setup" hidden>
 <h1>Mi Sonido</h1>
@@ -105,7 +126,7 @@ body{isolation:isolate}.side{background:var(--bg)}
 <p><code id="redir"></code></p>
 <form id="form"><input id="cid" placeholder="Pega tu Client ID" required size="34"> <button>Conectar Spotify</button></form>
 </section>
-<a id="credit" target="_blank" rel="noopener"></a>
+<div id="fog"></div><a id="credit" target="_blank" rel="noopener"></a>
 <section id="app" hidden>
 <header id="top"><a id="avatar" href="https://open.spotify.com" target="_blank" rel="noopener" aria-label="Abrir en Spotify" title="Abrir en Spotify"><span id="me">♪</span></a><time id="clock"></time></header>
 <div class="stage"><div id="current"></div>
@@ -365,51 +386,145 @@ function patternFromBanner(){
 }
 setPattern("base");
 new MutationObserver(patternFromBanner).observe(document.getElementById("current"),{childList:true,subtree:true});
-// Fondo con fotos: artista (TheAudioDB) -> foto de Spotify -> ambiente de la playlist (Wikimedia Commons). Nunca la portada.
-const AMBIENT={indie:"vinyl record store",house:"nightclub lights",mix:"concert crowd",latina:"palm trees beach sunset",gym:"gym weights",retro:"disco ball",road:"mountain road landscape",regg:"city night neon",rock:"rock concert stage",pop:"concert lights",rap:"graffiti wall",base:"concert stage lights"};
-const found={};
-let bgSong="",bgUrl="";
+// Escenas propias dibujadas en 1600x900
+const R=(x,y,w,h,f,e="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const P=(d,f,e="")=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,c,w,e="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+const srnd=(i,m)=>((i*7919+131)%1009)/1009*m;
+let uid=0;
+const sky=(...c)=>{const id="sk"+(++uid);return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((k,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${k}"/>`).join("")}</linearGradient></defs>`+R(0,0,1600,900,`url(#${id})`)};
+const stars=(n,h)=>many(n,i=>C(srnd(i,1600),srnd(i*3+5,h),1+i%3*.7,"#fff",`class="tw" style="animation-delay:-${i%9*.6}s"`));
+const glow=(x,y,r,c)=>C(x,y,r*1.9,c,'opacity=".18" class="pulse"')+C(x,y,r*1.4,c,'opacity=".22" class="pulse"')+C(x,y,r,c);
+const beam=(x,c,i)=>`<g class="sway" style="transform-origin:${x}px -40px;animation-delay:-${i*1.7}s">${P(`M${x} -40L${x-170} 900H${x+170}z`,c,'opacity=".2"')}</g>`;
+const city=(base,f,win,seed)=>many(17,i=>{const x=i*100-30,h=120+srnd(i+seed,260);return R(x,base-h,86,h+300,f)+many(12,j=>(i*5+j*3+seed)%4?"":R(x+14+j%3*24,base-h+22+Math.floor(j/3)*38,12,18,win,`class="tw" style="animation-delay:-${(i+j)%7}s"`))});
+const crowd=(y,f)=>`<g class="bob">${many(26,i=>{const x=i*66,h=srnd(i,45);return C(x,y+h,28,f)+P(`M${x-42} 960V${y+h+75}q42-75 84 0V960z`,f)+(i%4?"":L(`M${x+24} ${y+h+55}l22-100`,f,13))})}</g>`;
+const palm=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${L("M0 330Q-20 180 25 0","#120a14",22)}<g class="leaf" style="transform-origin:25px 0">${["Q-60-80-160-10","Q-60-20-120 90","Q30-110-40-140","Q100-100 180-40","Q110-10 150 90"].map(d=>P("M25 0"+d+"Q-20 5 25 0z".replace("-20 5","30-20"),"#120a14")).join("")}</g></g>`;
+const SCENES={
+road:{focus:800,art:()=>sky("#2b1e4f","#b84a5a","#f6a04d","#ffd58a")+glow(1330,250,80,"#ffe3a1")
+ +`<g class="drift">${P("M120 190q40-45 90-8 55-30 85 12 50 0 55 28H110z","#fff",'opacity=".22"')}</g>`
+ +P("M0 560L90 450h130l40 60 70 10 50 50h180l60-90h70l50 90h520l50-150h150l40 90h60l40-40v140H0z","#7c3448")
+ +R(0,560,1600,340,"#5a2a2a")+P("M0 640q400-70 700-60L0 900zM1600 640q-400-70-700-60l700 320z","#743628")
+ +P("M770 570h60l470 330H300z","#241b20")+L("M800 580V900","#ffe6a8",10,'class="lane"')+L("M772 572L320 900M828 572l452 328","#e9c9a0",4)
+ +`<g class="pass-wrap">${[["c",-1150,7.5,0],["c",1150,7.5,1.5],["p",-720,9,3],["c",-1000,8,4.5],["p",760,9,6],["c",1250,8,7.5]].map(([k,dx,d,dl])=>`<g class="pass" style="--dx:${dx}px;animation-duration:${d}s;animation-delay:-${dl}s;transform:translate(calc(800px + ${dx}px*.45),740px) scale(.8)">${k==="c"?L("M0 0V-150M0 -55h-45V-115M0 -80h45V-135","#17251f",28):L("M0 0V-250M-42 -220h84M-30 -190h60","#1a1216",9)}</g>`).join("")}</g>`
+ +`<g class="roll"><g class="spin" style="transform-origin:0 800px">${C(0,800,34,"none",'stroke="#c99a62" stroke-width="3" stroke-dasharray="17 6"')}${L("M-30 790q35 35 58-4M-18 825q-2-48 36-45M-30 812l55-30","#c99a62",3)}</g></g>`},
+house:{focus:1260,art:()=>sky("#241a4d","#6d3a75","#e8695e","#ffc27a")+stars(35,230)+glow(330,590,125,"#ffd27d")
+ +`<g class="drift">${P("M820 250q50-40 105-6 60-26 95 20H800z","#ffb7a0",'opacity=".4"')}</g>`
+ +city(670,"#3b2145","#ffd98a",3)+P("M0 800l180-70 190 70v100H0z","#170d22")
+ +P("M820 900L1260 735l340 120v45z","#120a1c")+R(1480,730,52,110,"#120a1c")
+ +`<g fill="#0b0612">${C(1218,618,31,"#0b0612")}${P("M1185 655q35-22 62 4l16 62 58-24 20 34-18 40-17-3 4-30-62 36-72-5q-14-70 9-114z","#0b0612")}${L("M1195 680l-40 62","#0b0612",18)}</g>`
+ +L("M1188 612a31 34 0 0 1 60-4","#0b0612",9)
+ +many(3,i=>`<g class="drift" style="animation-delay:-${i*9}s">${L(`M${520+i*70} ${200+i%2*35}q14-14 27 0q14-14 27 0`,"#2a1630",4)}</g>`)},
+gym:{focus:330,art:()=>sky("#1b1f27","#2b313c")+many(5,i=>R(i*340+40,70,250,300,"#4b6178",'opacity=".35"')+L(`M${i*340+165} 70v300M${i*340+40} 220h250`,"#171b22",9))
+ +R(0,620,1600,280,"#14161b")+many(12,i=>L(`M800 520L${i*220-410} 900`,"#2b2f38",2))
+ +many(4,i=>`<g class="pulse">${R(i*430+90,26,190,13,"#e9f6ff")}${P(`M${i*430+90} 39h190l90 300h-370z`,"#cfe8ff",'opacity=".07"')}</g>`)
+ +[110,1180].map(x=>L(`M${x} 760V330M${x+310} 760V330M${x} 340h310M${x-30} 760h370`,"#0a0b0e",18)+L(`M${x-60} 470h430`,"#aab2bd",11)+[-45,-15,320,350].map((d,i)=>R(x+d,i==1||i==2?405:425,22,i==1||i==2?130:90,i==1||i==2?"#b8323c":"#0a0b0e",'rx="7"')).join("")).join("")
+ +many(2,r=>L(`M520 ${700+r*85}h560`,"#0a0b0e",12)+many(5,i=>{const x=550+i*112,y=673+r*85;return L(`M${x} ${y}h54`,"#99a1ac",9)+R(x-14,y-23,18,46,"#07080a",'rx="6"')+R(x+50,y-23,18,46,"#07080a",'rx="6"')}))
+ +L("M1535 0v430","#07080a",5)+`<g class="swing" style="transform-origin:1535px 0">${R(1495,300,80,230,"#8f2630",'rx="38"')}</g>`},
+retro:{focus:260,art:()=>sky("#150a2e","#3d1160","#6a1b6b")+beam(250,"#ff4fd8",0)+beam(800,"#ffd23f",1)+beam(1350,"#37d6ff",2)
+ +L("M260 0v110","#ccc",4)+C(260,215,108,"#8d93b5")+many(7,i=>L(`M${260-Math.sqrt(11600-(i-3)**2*900)} ${215+(i-3)*30}h${2*Math.sqrt(11600-(i-3)**2*900)}`,"#2a2150",3))+many(5,i=>`<ellipse cx="260" cy="215" rx="${18+i*21}" ry="108" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="22 12" class="dash"/>`)
+ +many(60,i=>R(srnd(i,1600),srnd(i*5+2,640),9,9,["#fff","#ff9cf0","#9ce8ff"][i%3],`class="tw" style="animation-delay:-${i%11*.4}s"`))
+ +many(5,r=>many(14,i=>{const y=650+r*r*13+r*25,w=70+r*38,x=800+(i-7)*w;return R(x,y,w-5,22+r*12,["#ff3fb4","#7b3ff2","#25c4e8","#ffbf3c"][(i+r)%4],`class="tw" style="animation-delay:-${(i*3+r)%8*.5}s" opacity=".7"`)}))},
+latina:{focus:1300,art:()=>sky("#3a1c5c","#d5486b","#ff9d52","#ffd77e")+glow(800,610,140,"#fff0b0")+R(0,610,1600,200,"#235c78")
+ +many(24,i=>L(`M${srnd(i,1550)} ${630+srnd(i*2,150)}h${40+i%4*20}`,"#ffd9a0",4,`class="tw" style="animation-delay:-${i%7*.5}s"`))
+ +P("M0 780q400-60 800 0t800-10v130H0z","#2b1620")+palm(140,520,1.15)+palm(1390,450,1.4)+palm(1530,600,.8)
+ +`<g transform="translate(330 745)">${L("M0 0q40-12 80 0L72 65H10zM18 3v58M40-2v62M62 3v58M-8 66h96M5 72l-14 70M75 72l14 70","#f4efe6",9)}</g>`},
+regg:{focus:800,art:()=>sky("#07041a","#2a0b52","#7a1670")+stars(40,300)+glow(1340,180,60,"#ff8ad8")+city(640,"#170a35","#ff4fd0",1)+city(740,"#0b0520","#46e0ff",8)+R(0,760,1600,140,"#08040f")
+ +many(40,i=>R(i*40+6,805,22,90,i%2?"#ff3fc4":"#35d9ff",`class="eq" style="animation-delay:-${srnd(i,1.4)}s" opacity=".75"`))
+ +[110,1380].map(x=>R(x,520,150,260,"#050309",'rx="12"')+C(x+75,590,28,"none",'stroke="#ff3fc4" stroke-width="7"')+`<g class="thump" style="transform-origin:${x+75}px 700px">${C(x+75,700,52,"none",'stroke="#35d9ff" stroke-width="9"')+C(x+75,700,16,"#35d9ff")}</g>`).join("")},
+rock:{focus:800,art:()=>sky("#12040a","#4a0b16","#8c1c1c")+[180,520,1080,1420].map((x,i)=>beam(x,i%2?"#ffb347":"#ff3b3b",i)).join("")
+ +[60,1330].map(x=>many(3,i=>R(x,430+i*105,210,98,"#0b0506",'rx="6"')+C(x+60,479+i*105,30,"#2a1416")+C(x+150,479+i*105,30,"#2a1416"))).join("")
+ +`<g class="flash">${P("M1180 60l-90 170h62l-44 150 130-200h-66l62-120z","#ffe9a8")}</g>`+crowd(750,"#070203")},
+pop:{focus:800,art:()=>sky("#3b2a8c","#b04fc0","#ff86a8","#ffc99a")+[280,800,1320].map((x,i)=>beam(x,["#8ff0ff","#fff3a0","#ffa6ee"][i],i)).join("")
+ +many(34,i=>`<g class="rise" style="animation-delay:-${srnd(i,18)}s">${C(srnd(i*3,1600),930,9+srnd(i,34),"#fff",'opacity=".2"')}</g>`)
+ +many(9,i=>`<g class="rise" style="animation-delay:-${i*2.3}s">${L(`M${90+i*180} 960v-60l36-10v55`,"#fff",7)}${C(80+i*180,962,12,"#fff")}${C(116+i*180,946,12,"#fff")}</g>`)+crowd(810,"#34164f")},
+rap:{focus:300,art:()=>sky("#1d1b26","#35303f")+many(15,r=>many(18,i=>R(i*100-(r%2)*50,r*48,94,42,(i*3+r)%5?"#4a3338":"#56393c",'opacity=".75"')))
+ +L("M70 330q40-130 100-20t90-40q60-60 40 60t80 20l90-90M110 390q180 50 390-20","#35e0b8",17,'opacity=".8"')+L("M1180 250l60-110 55 125 50-100q80-40 70 45t90 20","#ffb02e",17,'opacity=".8"')
+ +R(0,700,1600,200,"#15131a")+L("M1440 720V190q0-45-70-45","#0a090d",16)+`<g class="pulse">${C(1362,158,24,"#ffe6a0")}${P("M1362 165l-190 540h330z","#ffe6a0",'opacity=".13"')}</g>`
+ +`<g transform="translate(170 640)">${R(0,40,310,150,"#0b0a0f",'rx="14"')}${L("M55 40V5h200v35","#0b0a0f",15)}<g class="thump" style="transform-origin:75px 118px">${C(75,118,46,"#3a3744")+C(75,118,15,"#ffb02e")}</g><g class="thump" style="transform-origin:235px 118px">${C(235,118,46,"#3a3744")+C(235,118,15,"#35e0b8")}</g></g>`},
+indie:{focus:300,art:()=>sky("#23303f","#4c5a63","#a08773")
+ +L("M0 110Q400 250 800 120T1600 120","#1b2027",4)+many(22,i=>{const x=i*74+20,t=(x%800)/800,y=118+Math.sin(t*Math.PI)*66;return glow(x,y+20,8,"#ffd98f")})
+ +R(80,420,520,22,"#3a2a24")+many(20,i=>R(105+i*23,300+i%3*12,18,120-i%3*12,["#c9674f","#d9b45c","#5e8f86","#e4dccb"][i%4]))
+ +R(0,700,1600,200,"#2a1e1c")+`<g transform="translate(180 640)">${R(0,0,380,100,"#5a3b2c",'rx="10"')}<g class="spin" style="transform-origin:145px 5px">${C(145,5,105,"#0d0c0e")+C(145,5,70,"none",'stroke="#333" stroke-width="3" stroke-dasharray="90 40"')+C(145,5,34,"#d9694c")+R(160,2,16,5,"#fff")}</g>${L("M320-75v90l-75 25","#d9d4cc",8)}</g>`
+ +`<g transform="translate(1180 0)">${R(140,694,150,16,"#0c0d10",'rx="8"')}${R(207,484,16,216,"#0c0d10",'rx="6"')}${R(190,478,50,14,"#0c0d10",'rx="7"')}<g class="swing" style="transform-origin:215px 482px">${L("M130 580C125 450 305 450 300 580","#17191e",24)}${L("M130 580C125 458 305 458 300 580","#2c2f37",5)}${R(100,552,48,92,"#17191e",'rx="22"')}${R(282,552,48,92,"#17191e",'rx="22"')}${R(94,566,16,64,"#d9694c",'rx="8"')}${R(320,566,16,64,"#d9694c",'rx="8"')}</g></g>`
+},
+mix:{focus:800,art:()=>sky("#101a3d","#2c3f7a","#7a5d9c")+stars(60,500)
+ +many(4,i=>`<g class="drift" style="animation-delay:-${i*7}s">${L(`M-100 ${180+i*150}q250-110 500 0t500 0t500 0t400 0`,"#fff",3,'opacity=".22"')}</g>`)
+ +many(14,i=>{const x=80+i*112,y=620-srnd(i,480);return `<g class="float" style="animation-delay:-${i%6}s">${L(`M${x+11} ${y}v-55q4 20 24 27`,"#fff",6,'opacity=".6"')}${C(x,y,13,"#fff",'opacity=".6"')}</g>`})+crowd(790,"#0a0d22")},
+base:{focus:800,art:()=>sky("#080b1c","#1b2347","#4b3a66")+stars(130,700)+glow(1320,180,62,"#e9ecff")+P("M0 720l260-190 220 160 300-240 330 260 210-130 280 180v140H0z","#12142b")+P("M0 800q400-110 800-20t800-30v150H0z","#090a18")}
+};
+let sceneKey="";
+function paintScene(force){
+  const key=SCENES[theme]?theme:"base",wide=innerWidth>=innerHeight,id=key+wide;
+  if(id===sceneKey&&!force)return;sceneKey=id;
+  const s=SCENES[key],old=[...document.querySelectorAll(".scene")],d=document.createElement("div");
+  d.className="scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML=`<svg viewBox="${wide?"0 0 1600 900":(s.focus-260)+" 0 520 900"}" preserveAspectRatio="xMidYMax slice">${s.art()}</svg>`;
+  document.body.append(d);d.getBoundingClientRect();d.classList.add("on");
+  old.forEach(o=>{o.classList.remove("on");setTimeout(()=>o.remove(),1600)});
+}
+document.documentElement.classList.add("photo");
+setInterval(paintScene,400);addEventListener("resize",()=>paintScene());paintScene();
+// Fondo con fotos reales, sin claves: artista -> tema de la playlist -> escena dibujada.
+const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+// Cada foto se revisa: debe tener una forma y un tamaño parecidos a los de la pantalla.
+const KEYWORDS={indie:"headphones,vinyl",house:"nightclub,dj",mix:"concert,music",latina:"palmtree,beach",gym:"gym,weights",retro:"discoball,disco",road:"road,desert",regg:"nightclub,neon",rock:"rockconcert,guitar",pop:"concert,lights",rap:"graffiti,streetart",base:"concert,stage"};
+const found={};let bgKey="",bgUrl="";
 const getJSON=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch{return null}};
-const loads=url=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(true);i.onerror=()=>ok(false);i.src=url});
+const sizeOf=url=>new Promise(ok=>{const i=new Image();i.onload=()=>ok({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>ok(null);i.src=url});
+async function suits(url){
+  const d=await sizeOf(url);if(!d||!d.w)return false;
+  const rel=(d.w/d.h)/(innerWidth/innerHeight);
+  return d.w>=Math.min(innerWidth,1280)*.55&&rel>=.62&&rel<=1.8;
+}
+async function firstSuitable(list,max=4){let n=0;for(const b of list){if(n++>=max)break;if(await suits(b.url))return b}return null}
 async function fromAudioDB(a,n){
   const j=await getJSON("https://www.theaudiodb.com/api/v1/json/123/search.php?s="+encodeURIComponent(a.name));
-  const x=j?.artists?.find(x=>x.strArtist?.toLowerCase()===a.name.toLowerCase());
-  const l=x?[x.strArtistFanart,x.strArtistFanart2,x.strArtistFanart3,x.strArtistFanart4,x.strArtistWideThumb].filter(Boolean):[];
-  return l.length?{url:l[n%l.length],credit:"Foto del artista: TheAudioDB"}:null;
+  const x=j?.artists?.find(x=>x.strArtist?.toLowerCase()===a.name.toLowerCase());if(!x)return null;
+  const l=[x.strArtistFanart,x.strArtistFanart2,x.strArtistFanart3,x.strArtistFanart4,x.strArtistWideThumb].filter(u=>u?.startsWith("https://"));
+  return firstSuitable(l.map((_,i)=>({url:l[(i+n)%l.length],credit:"Foto del artista: TheAudioDB"})));
 }
-async function fromSpotify(a){
-  if(!a.id)return null;
-  try{const j=await api("/artists/"+a.id),url=j?.images?.[0]?.url;return url?{url,credit:"Foto del artista: Spotify"}:null}catch{return null}
+async function fromWikipedia(a){
+  for(const title of [a.name,a.name+" (musician)"]){
+    const j=await getJSON("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")));
+    if(!j||j.type!=="standard"||!/singer|rapper|musician|band|DJ|producer|songwriter|vocal|group|duo|cantante/i.test(j.description||""))continue;
+    const o=j.originalimage,t=j.thumbnail;if(!o)continue;
+    const url=o.width>1280&&t&&/\/\d+px-/.test(t.source)?t.source.replace(/\/\d+px-/,"/1280px-"):o.source;
+    if(url?.startsWith("https://")){const b={url,credit:"Foto del artista: Wikipedia",link:j.content_urls?.desktop?.page};if(await suits(url))return b}
+  }
+  return null;
 }
-async function fromAmbient(key,n){
-  const q=new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrnamespace:"6",gsrlimit:"20",gsrsearch:"filetype:bitmap filew:>1600 "+AMBIENT[key],prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"1920"});
-  const j=await getJSON("https://commons.wikimedia.org/w/api.php?"+q);
-  const l=Object.values(j?.query?.pages||{}).map(p=>p.imageinfo?.[0]).filter(i=>i?.thumburl);
-  if(!l.length)return null;
-  const i=l[n%l.length],m=i.extmetadata||{},who=new DOMParser().parseFromString(m.Artist?.value||"","text/html").body.textContent.trim().slice(0,40);
-  return {url:i.thumburl,credit:["Ambiente: "+(who||"autor en el enlace"),m.LicenseShortName?.value,"Wikimedia Commons"].filter(Boolean).join(" · "),link:i.descriptionurl};
+async function fromLorem(key,n){
+  const w=Math.min(Math.round(innerWidth*(devicePixelRatio||1)),1280),h=Math.round(w*innerHeight/innerWidth);
+  const b={url:`https://loremflickr.com/${w}/${h}/${KEYWORDS[key]}?lock=${n%500+1}`,credit:"Foto de Flickr (CC) · LoremFlickr",link:"https://loremflickr.com"};
+  return (await suits(b.url))?b:null;
 }
-function paintBackdrop(b){
-  const root=document.documentElement,old=[...document.querySelectorAll(".photo-bg")],c=$("credit");
-  if(b?.url===bgUrl)return;bgUrl=b?.url;
-  root.classList.toggle("photo",!!b);c.textContent=b?.credit||"";if(b?.link)c.href=b.link;else c.removeAttribute("href");
-  if(b){const d=document.createElement("div");d.className="photo-bg";d.setAttribute("aria-hidden","true");const i=document.createElement("div");i.style.backgroundImage=`url("${b.url.replace(/"/g,"%22")}")`;d.append(i);document.body.append(d);d.getBoundingClientRect();d.classList.add("on")}
+async function fromOpenverse(key,n){
+  const q=new URLSearchParams({q:KEYWORDS[key].replace(",", " "),aspect_ratio:innerWidth>=innerHeight?"wide":"tall",size:"large",page_size:"20",mature:"false"});
+  const j=await getJSON("https://api.openverse.org/v1/images/?"+q);
+  const l=(j?.results||[]).filter(r=>r.url?.startsWith("https://"));if(!l.length)return null;
+  return firstSuitable(l.map((_,i)=>{const r=l[(i+n)%l.length];return {url:r.url,credit:[r.creator,(r.license||"").toUpperCase(),"Openverse"].filter(Boolean).join(" · ").slice(0,70),link:r.foreign_landing_url}}),3);
+}
+function paintPhoto(b){
+  if((b?.url||"")===bgUrl)return;bgUrl=b?.url||"";
+  const old=[...document.querySelectorAll(".photo-bg")],c=$("credit");
+  c.textContent=b?.credit||"";if(b?.link?.startsWith("https://"))c.href=b.link;else c.removeAttribute("href");
+  if(b){const d=document.createElement("div"),i=document.createElement("div");d.className="photo-bg";d.setAttribute("aria-hidden","true");i.style.backgroundImage=`url("${b.url.replace(/"/g,"%22")}")`;d.append(i);document.body.append(d);d.getBoundingClientRect();d.classList.add("on")}
   old.forEach(o=>{o.classList.remove("on");setTimeout(()=>o.remove(),1600)});
 }
 async function backdrop(){
-  const t=now?.item,a=t?.artists?.[0],key=t?t.uri+"|"+theme:"";
-  if(key===bgSong)return;bgSong=key;
-  if(!a)return paintBackdrop(null);
-  const n=hash(t.uri),k=key;
-  const sources=[["db"+a.name+n%5,()=>fromAudioDB(a,n)],["sp"+a.name,()=>fromSpotify(a)],["am"+theme+n%20,()=>fromAmbient(theme||"base",n)]];
-  for(const [id,get] of sources){
-    const b=id in found?found[id]:await get();
-    if(b&&await loads(b.url)){found[id]=b;if(bgSong===k)paintBackdrop(b);return}
-    if(bgSong!==k)return;
+  const t=now?.item,a=t?.artists?.[0],wide=innerWidth>=innerHeight,key=t?t.uri+"|"+theme+wide:"";
+  if(key===bgKey)return;bgKey=key;
+  if(!a)return paintPhoto(null);
+  const n=hash(t.uri),tk=SCENES[theme]?theme:"base";
+  const chain=[["ad"+a.name+wide,()=>fromAudioDB(a,n)],["wp"+a.name+wide,()=>fromWikipedia(a)],["lf"+tk+n%30+wide,()=>fromLorem(tk,n)],["ov"+tk+n%20+wide,()=>fromOpenverse(tk,n)]];
+  for(const [id,get] of chain){
+    let b=found[id];if(b===undefined){try{b=await get()}catch{b=null}found[id]=b}
+    if(bgKey!==key)return;
+    if(b)return paintPhoto(b);
   }
-  paintBackdrop(null); // sin fotos: queda el patrón
+  paintPhoto(null);
 }
-const hash=s=>[...s].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7);
-setInterval(backdrop,700);
-
+setInterval(backdrop,800);
 </script></body></html>
